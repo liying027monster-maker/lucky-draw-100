@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffefc6">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+  <link rel="icon" href="data:,">
+  <title>幸运抽奖 · 1–100</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: #48261b;
+      background: #ffefc6;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      position: relative;
+      isolation: isolate;
+      background: radial-gradient(ellipse at 50% 42%, #fffbed 5%, #fff1ca 58%, #ffdf93 108%);
+    }
+    .decor { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .decor::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(#dc901630 1px, transparent 1.5px) center / 11px 11px;
+      mask-image: radial-gradient(ellipse, transparent 47%, #000 110%);
+    }
+    .decor svg { position: absolute; overflow: visible; }
+    .confetti { inset: 0; width: 100%; height: 100%; }
+    .ribbon { width: min(23vw, 34vh); height: auto; }
+    .ribbon.one { left: -1%; top: -1%; }
+    .ribbon.two { right: -1%; bottom: -1%; transform: rotate(180deg); }
+    .ribbon.three { right: -2%; top: 3%; transform: scaleX(-1) rotate(12deg); width: min(17vw, 24vh); }
+    .ribbon.four { left: -2%; bottom: 1%; transform: scaleY(-1) rotate(8deg); width: min(16vw, 24vh); }
+    main {
+      width: min(90vw, 108vh);
+      width: min(90vw, 108svh);
+      container-type: inline-size;
+    }
+    .ticket {
+      --foot: 19cqw;
+      --notch: 2.65cqw;
+      position: relative;
+      text-align: center;
+      isolation: isolate;
+      filter: drop-shadow(0 .5cqw 0 #ffda8c) drop-shadow(0 2.2cqw 3.6cqw #9f580d24);
+    }
+    .ticket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(#fffefa, #fff 60%, #fffdf8);
+      border-radius: 4cqw;
+      --cut: radial-gradient(circle at 0 calc(100% - var(--foot)), transparent calc(var(--notch) - .6px), #000 var(--notch))
+        left / 51% 100% no-repeat,
+        radial-gradient(circle at 100% calc(100% - var(--foot)), transparent calc(var(--notch) - .6px), #000 var(--notch))
+        right / 51% 100% no-repeat;
+      -webkit-mask: var(--cut);
+      mask: var(--cut);
+    }
+    h1 {
+      margin: 0;
+      padding-top: 6.4cqw;
+      font-size: 4.35cqw;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: .09em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .58em;
+    }
+    h1 svg { width: .9em; color: #ffae13; }
+    h1 svg:last-child { transform: scaleX(-1); margin-left: -.09em; }
+    .stage {
+      display: grid;
+      place-items: center;
+      height: 34cqw;
+      position: relative;
+    }
+    output {
+      display: block;
+      color: #eb3927;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      font-weight: 800;
+      font-size: 36cqw;
+      line-height: .94;
+      letter-spacing: .018em;
+      padding-left: .018em;
+      -webkit-text-stroke: .014em;
+      text-shadow: 0 .42cqw 0 #ffddd2;
+    }
+    .status {
+      margin: 0;
+      min-height: 3.5cqw;
+      padding: 0 5cqw 4.8cqw;
+      font-size: max(13px, 2.3cqw);
+      line-height: 1.5;
+      color: #80614e;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .04em;
+    }
+    .status strong { font-family: system-ui, sans-serif; color: #51362a; font-weight: 700; }
+    .status.error { color: #ac281d; font-size: max(14px, 2.1cqw); }
+    .buttons {
+      height: var(--foot);
+      padding: 0 11cqw;
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 3.2cqw;
+      align-items: center;
+      position: relative;
+    }
+    .buttons::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: var(--notch);
+      right: var(--notch);
+      height: max(1px, .24cqw);
+      background: repeating-linear-gradient(90deg, #efdcc0 0 1.15cqw, transparent 1.15cqw 2.1cqw);
+    }
+    button {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: .42em;
+      height: max(44px, 9.5cqw);
+      padding: 0;
+      font: inherit;
+      font-weight: 700;
+      font-size: max(16px, 3.25cqw);
+      letter-spacing: .06em;
+      border-radius: 999px;
+      border: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms, filter 120ms;
+    }
+    button svg { width: 1.05em; height: 1.05em; }
+    #reset {
+      background: #fff8f3;
+      color: #cd3926;
+      border: max(1.5px, .23cqw) solid #ffc6b2;
+    }
+    #draw {
+      background: linear-gradient(110deg, #ff5330, #ec2f22);
+      color: white;
+      box-shadow: 0 .53cqw 0 #cd2c1d, 0 1.1cqw 1.9cqw #ff45252b;
+      transform: translateY(-.24cqw);
+    }
+    button:focus-visible { outline: 3px solid #6d371d; outline-offset: 5px; }
+    @media (hover: hover) {
+      button:enabled:hover { filter: brightness(1.05) saturate(1.15); }
+      #reset:enabled:hover { background: #ffecdf; }
+    }
+    button:enabled:active, #draw:enabled:active { transform: translateY(.2cqw) scale(.98); }
+    #draw:disabled { background: #bdaca0; box-shadow: none; transform: none; cursor: default; }
+    #reset:disabled { opacity: .55; cursor: default; }
+    @media (max-aspect-ratio: 9/10) {
+      main { width: min(89vw, 72svh); }
+      .ticket { --foot: 28cqw; --notch: 3.45cqw; }
+      .ticket::before { border-radius: 6cqw; }
+      h1 { font-size: 6.6cqw; padding-top: 11cqw; }
+      .stage { height: 57cqw; }
+      output { font-size: 46cqw; }
+      .status { font-size: max(13px, 4.1cqw); padding-bottom: 9cqw; }
+      .buttons { padding: 0 6.4cqw; gap: 3.5cqw; grid-template-columns: 1fr 1.45fr; }
+      button { height: max(44px, 15cqw); font-size: max(16px, 5cqw); }
+      .confetti {
+        inset: 50% auto auto 50%;
+        width: 100svh;
+        height: 100vw;
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
+      .ribbon { width: 43vw; }
+      .ribbon.three, .ribbon.four { width: 29vw; }
+    }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="decor" aria-hidden="true">
+    <svg width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="red" x2="1" y2=".3">
+          <stop stop-color="#f63624"/><stop offset=".5" stop-color="#ff8954"/><stop offset="1" stop-color="#ff4828"/>
+        </linearGradient>
+        <linearGradient id="gold" x2=".85" y2="1">
+          <stop stop-color="#ff9b09"/><stop offset=".56" stop-color="#ffce28"/><stop offset="1" stop-color="#ffb000"/>
+        </linearGradient>
+        <g id="curl">
+          <path fill="#c92416" d="M84 120C138 127 149 69 131 62C112 54 84 91 84 120L111 113C108 96 128 70 135 73C143 83 121 100 99 99Z"/>
+          <path fill="url(#red)" d="M-18 39C41 27 47 98 101 99C122 99 136 87 136 73C143 100 114 125 79 119C32 111 22 57-18 67Z"/>
+          <path fill="url(#red)" d="M131 62C101 73 97 125 139 144C154 151 177 153 200 149L186 162L198 175C167 177 126 166 105 146C64 106 100 48 131 62Z"/>
+        </g>
+        <g id="twist">
+          <path fill="#dc8318" d="M95 42Q136 53 121 103Q108 126 80 118L73 91Q109 101 106 79Z"/>
+          <path fill="url(#gold)" d="M-10 75C44 92 80 -9 119 55C127 68 126 86 123 96C115 43 72 81 49 94Q22 108-10 100Z"/>
+          <path fill="url(#gold)" d="M86 91C65 118 118 155 163 162L144 175L147 188C94 167 46 110 86 91Z"/>
+        </g>
+        <path id="star" d="M0-14Q2-2 12 0Q2 2 0 14Q-2 2-12 0Q-2-2 0-14"/>
+        <rect id="strip" x="-5" y="-12" width="10" height="24" rx="2"/>
+        <path id="rays" d="M25 9 16 1M19 21 4 17M21 32 9 35" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+      </defs>
+    </svg>
+    <svg class="confetti" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <g fill="#ffaf11">
+        <use href="#star" transform="translate(179 304) scale(1.42)"/>
+        <use href="#star" transform="translate(1282 579) scale(1.68)"/>
+        <use href="#star" transform="translate(1054 46) scale(.8)"/>
+        <use href="#star" transform="translate(457 838) scale(.72)"/>
+        <use href="#strip" transform="translate(79 550) rotate(35)"/>
+        <use href="#strip" transform="translate(1348 310) rotate(-30)"/>
+        <use href="#strip" transform="translate(230 812) rotate(56)"/>
+        <use href="#strip" transform="translate(299 49) rotate(-27)"/>
+        <circle cx="1365" cy="490" r="5"/><circle cx="55" cy="221" r="6"/>
+        <circle cx="526" cy="43" r="4"/><circle cx="828" cy="875" r="5"/>
+      </g>
+      <g fill="#fc6541">
+        <use href="#strip" transform="translate(135 424) rotate(-53)"/>
+        <use href="#strip" transform="translate(1244 203) rotate(47)"/>
+        <use href="#strip" transform="translate(1351 802) rotate(-32)"/>
+        <use href="#strip" transform="translate(277 688) rotate(25)"/>
+        <use href="#strip" transform="translate(1173 72) rotate(-22) scale(.83)"/>
+        <use href="#strip" transform="translate(1029 837) rotate(67) scale(.77)"/>
+        <circle cx="88" cy="329" r="5"/><circle cx="1267" cy="419" r="7"/>
+        <circle cx="196" cy="612" r="6"/><circle cx="1383" cy="615" r="4"/>
+        <circle cx="355" cy="865" r="5"/><circle cx="700" cy="35" r="4"/>
+      </g>
+    </svg>
+    <svg class="ribbon one" viewBox="0 0 300 220"><use href="#curl"/></svg>
+    <svg class="ribbon two" viewBox="0 0 300 220"><use href="#curl"/></svg>
+    <svg class="ribbon three" viewBox="0 0 240 220"><use href="#twist"/></svg>
+    <svg class="ribbon four" viewBox="0 0 240 220"><use href="#twist"/></svg>
+  </div>
+
+  <main>
+    <div class="ticket">
+      <h1>
+        <svg aria-hidden="true" viewBox="0 -3 30 42"><use href="#rays"/></svg>
+        幸运抽奖
+        <svg aria-hidden="true" viewBox="0 -3 30 42"><use href="#rays"/></svg>
+      </h1>
+      <div class="stage">
+        <output id="number" aria-label="当前号码" aria-live="polite" aria-atomic="true">0</output>
+      </div>
+      <p id="status" class="status" role="status"></p>
+      <div class="buttons">
+        <button type="button" id="reset">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 4v6h6"/><path d="M3.6 9a8.7 8.7 0 1 1 .5 7"/>
+          </svg>
+          归零
+        </button>
+        <button type="button" id="draw" disabled>
+          <svg aria-hidden="true" viewBox="0 0 28 28" fill="currentColor">
+            <path d="M11 4q1.5 9.3 10 10.6Q12.5 16 11 25.3 9.5 16 1 14.6 9.5 13.3 11 4M22 0q.8 5.2 6 6-5.2.8-6 6-.8-5.2-6-6 5.2-.8 6-6M22 17q.7 4 4.6 4.7Q22.7 22.3 22 26q-.7-3.7-4.6-4.3Q21.3 21 22 17"/>
+          </svg>
+          抽奖
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    'use strict';
+    const total = 100;
+    const storageKey = 'lucky-draw:1-100:v1:' + location.pathname;
+    const number = document.getElementById('number');
+    const statusLine = document.getElementById('status');
+    const reset = document.getElementById('reset');
+    const draw = document.getElementById('draw');
+
+    // 保存抽取顺序，最后一项就是重开页面时应显示的号码。
+    function readDraws() {
+      const raw = localStorage.getItem(storageKey);
+      if (raw === null) return [];
+      const values = JSON.parse(raw);
+      if (!Array.isArray(values) || values.length > total ||
+          !values.every(n => Number.isInteger(n) && n >= 1 && n <= total) ||
+          new Set(values).size !== values.length) {
+        throw new SyntaxError('Invalid draw history');
+      }
+      return values;
+    }
+
+    function render(values, animate = false) {
+      const left = total - values.length;
+      number.value = String(values[values.length - 1] ?? 0);
+      statusLine.classList.remove('error');
+      statusLine.innerHTML = left
+        ? '剩余 <strong>' + left + '</strong> / ' + total
+        : '本轮已抽完，点击「归零」重新开始';
+      reset.disabled = false;
+      draw.disabled = left === 0;
+      if (animate && number.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        number.animate([{ transform: 'scale(.91)' }, { transform: 'scale(1.04)' },
+                        { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+      }
+    }
+
+    function pause(error) {
+      draw.disabled = true;
+      const invalid = error instanceof SyntaxError;
+      reset.disabled = !invalid;
+      statusLine.classList.add('error');
+      statusLine.textContent = invalid
+        ? '进度记录损坏。点击「归零」可清空记录，重新开始。'
+        : '无法保存或读取进度，已暂停抽奖。请允许浏览器存储数据后刷新。';
+    }
+
+    function restore() {
+      try { render(readDraws()); }
+      catch (error) { pause(error); }
+    }
+
+    // 舍弃不满一组的随机值，让剩余的每个号码被抽中的概率相同。
+    function pickIndex(size) {
+      const random = new Uint32Array(1);
+      const limit = Math.floor(2 ** 32 / size) * size;
+      do { crypto.getRandomValues(random); } while (random[0] >= limit);
+      return random[0] % size;
+    }
+
+    function update(isDraw) {
+      const values = isDraw ? readDraws() : [];
+      if (isDraw) {
+        const used = new Set(values);
+        const pool = Array.from({ length: total }, (_, i) => i + 1).filter(n => !used.has(n));
+        if (!pool.length) return render(values);
+        values.push(pool[pickIndex(pool.length)]);
+      }
+      // 先保存，再公布结果。写入失败时保留屏幕上一次成功的号码。
+      localStorage.setItem(storageKey, JSON.stringify(values));
+      render(values, isDraw);
+    }
+
+    async function commit(isDraw) {
+      try {
+        // 多个窗口打开同一个文件时，支持 Web Locks 的浏览器会按顺序处理点击。
+        if (navigator.locks) await navigator.locks.request(storageKey, () => update(isDraw));
+        else update(isDraw);
+      } catch (error) {
+        pause(error);
+      }
+    }
+
+    draw.addEventListener('click', () => commit(true));
+    reset.addEventListener('click', () => commit(false));
+    window.addEventListener('storage', event => {
+      if (event.key === storageKey || event.key === null) restore();
+    });
+    window.addEventListener('pageshow', restore);
+    restore();
+  </script>
+</body>
+</html>
